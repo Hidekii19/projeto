@@ -1,0 +1,178 @@
+import java.util.ArrayList;
+import java.util.Scanner;
+
+
+class Pessoa {
+    private String nome;
+    private String cpf;
+    private String email;
+
+    public Pessoa(String nome, String cpf, String email) {
+        this.nome = nome;
+        this.cpf = cpf;
+        this.email = email;
+    }
+
+    public String getNome() { return nome; }
+    public void setNome(String nome) { this.nome = nome; }
+
+    public String getCpf() { return cpf; }
+
+    public String getEmail() { return email; }
+
+    public String exibirInformacoes() {
+        return "Nome: " + nome + ", CPF: " + cpf + ", Email: " + email;
+    }
+}
+
+
+class Usuario extends Pessoa {
+    private String cargo;
+    private String login;
+    private String senha;
+
+    public Usuario(String nome, String cpf, String email, String cargo, String login, String senha) {
+        super(nome, cpf, email);
+        this.cargo = cargo;
+        this.login = login;
+        this.senha = senha;
+    }
+
+    public String getCargo() { return cargo; }
+
+
+    @Override
+    public String exibirInformacoes() {
+        return super.exibirInformacoes() + ", Cargo: " + cargo;
+    }
+}
+
+
+class Projeto {
+    private String nome;
+    private String descricao;
+    private String inicio;
+    private String termino;
+    private String status;
+    private Usuario gerente;
+
+    public Projeto(String nome, String descricao, String inicio, String termino, String status, Usuario gerente) {
+        this.nome = nome;
+        this.descricao = descricao;
+        this.inicio = inicio;
+        this.termino = termino;
+        this.status = status;
+        this.gerente = gerente;
+    }
+
+    public String exibirInformacoes() {
+        return "Projeto: " + nome + ", Descrição: " + descricao + ", Início: " + inicio +
+                ", Término: " + termino + ", Status: " + status + ", Gerente: " + gerente.getNome();
+    }
+}
+
+
+class Equipe {
+    private String nome;
+    private String descricao;
+    private ArrayList<Usuario> membros = new ArrayList<>();
+
+    public Equipe(String nome, String descricao) {
+        this.nome = nome;
+        this.descricao = descricao;
+    }
+
+    public void adicionarMembro(Usuario u) {
+        membros.add(u);
+    }
+
+    public ArrayList<String> listarMembros() {
+        ArrayList<String> nomes = new ArrayList<>();
+        for (Usuario u : membros) {
+            nomes.add(u.getNome());
+        }
+        return nomes;
+    }
+}
+
+
+public class projeto {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        try {
+
+            ArrayList<Usuario> usuarios = new ArrayList<>();
+            System.out.print("Quantos usuários deseja cadastrar? ");
+            int qtdUsuarios = sc.nextInt();
+            sc.nextLine();
+
+            for (int i = 0; i < qtdUsuarios; i++) {
+                System.out.println("\nUsuário " + (i + 1));
+                System.out.print("Nome: ");
+                String nome = sc.nextLine();
+                System.out.print("CPF: ");
+                String cpf = sc.nextLine();
+                System.out.print("Email: ");
+                String email = sc.nextLine();
+                System.out.print("Cargo: ");
+                String cargo = sc.nextLine();
+                System.out.print("Login: ");
+                String login = sc.nextLine();
+                System.out.print("Senha: ");
+                String senha = sc.nextLine();
+
+                usuarios.add(new Usuario(nome, cpf, email, cargo, login, senha));
+            }
+
+
+            System.out.println("\n=== Cadastro de Projeto ===");
+            System.out.print("Nome do projeto: ");
+            String nomeProj = sc.nextLine();
+            System.out.print("Descrição: ");
+            String descProj = sc.nextLine();
+            System.out.print("Data de início: ");
+            String inicio = sc.nextLine();
+            System.out.print("Data de término: ");
+            String termino = sc.nextLine();
+            System.out.print("Status: ");
+            String status = sc.nextLine();
+
+            System.out.println("\nSelecione o gerente:");
+            for (int i = 0; i < usuarios.size(); i++) {
+                System.out.println((i + 1) + " - " + usuarios.get(i).getNome() + " (" + usuarios.get(i).getCargo() + ")");
+            }
+            int gerenteIdx = sc.nextInt() - 1;
+            sc.nextLine();
+
+            Projeto projeto = new Projeto(nomeProj, descProj, inicio, termino, status, usuarios.get(gerenteIdx));
+
+
+            System.out.println("\n=== Cadastro de Equipe ===");
+            System.out.print("Nome da equipe: ");
+            String nomeEquipe = sc.nextLine();
+            System.out.print("Descrição: ");
+            String descEquipe = sc.nextLine();
+            Equipe equipe = new Equipe(nomeEquipe, descEquipe);
+
+            System.out.println("\nAdicione membros à equipe (digite índices separados por espaço):");
+            for (int i = 0; i < usuarios.size(); i++) {
+                System.out.println((i + 1) + " - " + usuarios.get(i).getNome());
+            }
+            String[] indices = sc.nextLine().split(" ");
+            for (String idx : indices) {
+                equipe.adicionarMembro(usuarios.get(Integer.parseInt(idx) - 1));
+            }
+
+            
+            System.out.println("\n=== RESULTADOS ===");
+            System.out.println(projeto.exibirInformacoes());
+            System.out.println("Membros da equipe: " + equipe.listarMembros());
+
+        } catch (Exception e) {
+            System.out.println("Erro no sistema: " + e.getMessage());
+        }
+
+        sc.close();
+    }
+}
